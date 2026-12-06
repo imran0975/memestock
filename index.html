@@ -3,78 +3,30 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MemeStock - Free Memes & Templates</title>
-
+<title>MemeStock - Free Memes</title>
 <style>
 *{box-sizing:border-box}
-body{
-margin:0;
-font-family:Arial,sans-serif;
-background:#10111a;
-color:white;
-}
-header{
-padding:20px;
-background:#191b29;
-display:flex;
-justify-content:space-between;
-align-items:center;
-}
-.logo{font-size:27px;font-weight:bold;color:#ffcc33}
+body{margin:0;background:#10111a;color:white;font-family:Arial}
+header{background:#191b29;padding:20px;display:flex;justify-content:space-between}
+.logo{font-size:26px;color:#ffbd24;font-weight:bold}
 .hero{text-align:center;padding:40px 15px}
 .hero h1{font-size:32px}
 .hero p{color:#aaa}
-.search{
-width:90%;max-width:500px;padding:15px;
-border:0;border-radius:10px;font-size:16px;
-}
-.categories{
-display:flex;gap:10px;overflow-x:auto;
-padding:15px;
-}
-.categories button{
-background:#25283a;color:white;border:0;
-padding:12px 18px;border-radius:20px;
-white-space:nowrap;
-}
-.categories button.active{background:#ffbd24;color:#111}
-h2{padding:0 18px}
-.grid{
-display:grid;
-grid-template-columns:repeat(2,1fr);
-gap:15px;padding:15px;
-}
-.card{
-background:#202234;border-radius:12px;
-overflow:hidden;text-align:center;
-}
-.meme{
-min-height:150px;
-display:flex;align-items:center;
-justify-content:center;
-flex-direction:column;
-padding:15px;
-font-size:23px;font-weight:bold;
-text-align:center;
-color:white;
-}
+.search{width:90%;max-width:500px;padding:16px;border:0;border-radius:10px;font-size:16px}
+.categories{display:flex;gap:10px;overflow-x:auto;padding:15px}
+.categories button{background:#25283a;color:white;border:0;padding:13px 20px;border-radius:25px;white-space:nowrap}
+.categories .active{background:#ffbd24;color:black}
+h2{padding:0 15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;padding:15px}
+.card{background:#202234;border-radius:12px;overflow:hidden;text-align:center}
+.meme{height:190px;background:linear-gradient(135deg,#302b63,#24243e);display:flex;flex-direction:column;justify-content:center;align-items:center;padding:12px;font-size:23px;font-weight:bold}
+.emoji{font-size:45px;margin-bottom:15px}
 .card h3{font-size:15px}
-.card button{
-background:#ffbd24;border:0;
-padding:10px 18px;border-radius:7px;
-margin:10px;color:#111;font-weight:bold;
-}
-footer{
-text-align:center;padding:30px;
-color:#aaa;background:#191b29;
-}
-@media(min-width:700px){
-.grid{grid-template-columns:repeat(4,1fr)}
-.hero h1{font-size:45px}
-}
+.card button{background:#ffbd24;border:0;padding:12px 16px;border-radius:8px;margin:10px;font-weight:bold}
+footer{text-align:center;background:#191b29;padding:30px;color:#aaa;margin-top:30px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
-
 <body>
 
 <header>
@@ -85,9 +37,7 @@ color:#aaa;background:#191b29;
 <section class="hero">
 <h1>Welcome to MemeStock!</h1>
 <p>Your Ultimate Free Meme & Template Library</p>
-<input class="search" id="search"
-placeholder="Search memes and templates..."
-oninput="filterMemes()">
+<input class="search" id="search" placeholder="Search memes and templates..." oninput="display()">
 </section>
 
 <div class="categories">
@@ -100,7 +50,6 @@ oninput="filterMemes()">
 </div>
 
 <h2>🔥 Explore Memes & Templates</h2>
-
 <div class="grid" id="grid"></div>
 
 <footer>
@@ -125,20 +74,22 @@ let category="All";
 
 function display(){
 let q=document.getElementById("search").value.toLowerCase();
+
 let list=memes.filter(m=>
 (category==="All"||m[0]===category)&&
-(m.join(" ").toLowerCase().includes(q))
+m.join(" ").toLowerCase().includes(q)
 );
 
-document.getElementById("grid").innerHTML=list.map((m,i)=>`
+document.getElementById("grid").innerHTML=list.map((m)=>`
 <div class="card">
-<div class="meme" style="background:linear-gradient(135deg,#302b63,#24243e)">
-<span style="font-size:35px">${m[1]}</span>
-${m[2]}
+<div class="meme">
+<span class="emoji">${m[1]}</span>
+<span>${m[2]}</span>
 </div>
 <h3>${m[3]}</h3>
 <button onclick="downloadMeme(${memes.indexOf(m)})">⬇ Download Free</button>
-</div>`).join("");
+</div>
+`).join("") || "<p>No memes found.</p>";
 }
 
 function showCategory(c,btn){
@@ -148,8 +99,27 @@ btn.classList.add("active");
 display();
 }
 
-function filterMemes(){display();}
-
 function downloadMeme(i){
 let m=memes[i];
+
 let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">
+<rect width="600" height="600" fill="#302b63"/>
+<text x="300" y="220" font-size="90" text-anchor="middle">${m[1]}</text>
+<text x="300" y="320" font-size="30" font-weight="bold" fill="white" text-anchor="middle">${m[2]}</text>
+<text x="300" y="560" font-size="20" fill="white" text-anchor="middle">MemeStock</text>
+</svg>`;
+
+let blob=new Blob([svg],{type:"image/svg+xml"});
+let url=URL.createObjectURL(blob);
+let a=document.createElement("a");
+a.href=url;
+a.download="MemeStock-Meme.svg";
+a.click();
+setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+display();
+</script>
+
+</body>
+</html>
