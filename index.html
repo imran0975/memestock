@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MemeStock - Free Memes & Templates</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#10111a;
+color:white;
+}
+header{
+padding:20px;
+background:#191b29;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+.logo{font-size:27px;font-weight:bold;color:#ffcc33}
+.hero{text-align:center;padding:40px 15px}
+.hero h1{font-size:32px}
+.hero p{color:#aaa}
+.search{
+width:90%;max-width:500px;padding:15px;
+border:0;border-radius:10px;font-size:16px;
+}
+.categories{
+display:flex;gap:10px;overflow-x:auto;
+padding:15px;
+}
+.categories button{
+background:#25283a;color:white;border:0;
+padding:12px 18px;border-radius:20px;
+white-space:nowrap;
+}
+.categories button.active{background:#ffbd24;color:#111}
+h2{padding:0 18px}
+.grid{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:15px;padding:15px;
+}
+.card{
+background:#202234;border-radius:12px;
+overflow:hidden;text-align:center;
+}
+.meme{
+min-height:150px;
+display:flex;align-items:center;
+justify-content:center;
+flex-direction:column;
+padding:15px;
+font-size:23px;font-weight:bold;
+text-align:center;
+color:white;
+}
+.card h3{font-size:15px}
+.card button{
+background:#ffbd24;border:0;
+padding:10px 18px;border-radius:7px;
+margin:10px;color:#111;font-weight:bold;
+}
+footer{
+text-align:center;padding:30px;
+color:#aaa;background:#191b29;
+}
+@media(min-width:700px){
+.grid{grid-template-columns:repeat(4,1fr)}
+.hero h1{font-size:45px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">🔥 MemeStock</div>
+<div>FREE MEMES</div>
+</header>
+
+<section class="hero">
+<h1>Welcome to MemeStock!</h1>
+<p>Your Ultimate Free Meme & Template Library</p>
+<input class="search" id="search"
+placeholder="Search memes and templates..."
+oninput="filterMemes()">
+</section>
+
+<div class="categories">
+<button class="active" onclick="showCategory('All',this)">All</button>
+<button onclick="showCategory('Funny',this)">Funny</button>
+<button onclick="showCategory('Love',this)">Love</button>
+<button onclick="showCategory('Sad',this)">Sad</button>
+<button onclick="showCategory('Trending',this)">Trending</button>
+<button onclick="showCategory('Templates',this)">Templates</button>
+</div>
+
+<h2>🔥 Explore Memes & Templates</h2>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+<h2>MemeStock ❤️</h2>
+<p>Free Memes. Free Templates. Unlimited Fun.</p>
+<p>© 2026 MemeStock</p>
+</footer>
+
+<script>
+const memes=[
+["Funny","😂","WHEN LIFE GIVES YOU LEMONS","Funny Meme"],
+["Love","❤️","YOU ARE MY FAVOURITE","Love Meme"],
+["Sad","🥺","SOME STORIES NEVER END","Sad Meme"],
+["Trending","🔥","THAT'S WHAT I CALL VIRAL","Trending Meme"],
+["Templates","😎","YOUR TEXT HERE","Blank Meme Template"],
+["Funny","🤣","EXPECTATION VS REALITY","Funny Template"],
+["Love","💝","FOREVER TOGETHER","Love Template"],
+["Sad","💔","SILENT FEELINGS","Sad Template"]
+];
+
+let category="All";
+
+function display(){
+let q=document.getElementById("search").value.toLowerCase();
+let list=memes.filter(m=>
+(category==="All"||m[0]===category)&&
+(m.join(" ").toLowerCase().includes(q))
+);
+
+document.getElementById("grid").innerHTML=list.map((m,i)=>`
+<div class="card">
+<div class="meme" style="background:linear-gradient(135deg,#302b63,#24243e)">
+<span style="font-size:35px">${m[1]}</span>
+${m[2]}
+</div>
+<h3>${m[3]}</h3>
+<button onclick="downloadMeme(${memes.indexOf(m)})">⬇ Download Free</button>
+</div>`).join("");
+}
+
+function showCategory(c,btn){
+category=c;
+document.querySelectorAll(".categories button").forEach(b=>b.classList.remove("active"));
+btn.classList.add("active");
+display();
+}
+
+function filterMemes(){display();}
+
+function downloadMeme(i){
+let m=memes[i];
+let svg=`<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">
