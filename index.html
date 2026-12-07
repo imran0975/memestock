@@ -3,285 +3,297 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>MemeStock - Memes & Templates</title>
-<link rel="icon" type="image/png" href="logo.png">
+<title>MemeStock - Free Memes</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
-body {
-  font-family: Arial, sans-serif;
-  background: #101010;
-  color: white;
-}
-
-header {
-  background: #181818;
-  padding: 15px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.logo {
-  width: 55px;
-  height: 55px;
-  border-radius: 50%;
-  object-fit: cover;
-}
-
-header h1 {
-  font-size: 28px;
-  color: #ffcc33;
-}
-
-.banner {
-  width: 100%;
-  display: block;
-  max-height: 350px;
-  object-fit: cover;
-}
-
-.container {
-  padding: 20px;
-  max-width: 1100px;
-  margin: auto;
-}
-
-.welcome {
-  text-align: center;
-  padding: 65px 10px;
-}
-
-.welcome h2 {
-  color: #ffcc33;
-  font-size: 30px;
-  margin-bottom: 15px;
-}
-
-.welcome p {
-  color: #ccc;
-  font-size: 18px;
-  line-height: 1.5;
-}
-
-.search {
-  width: 100%;
-  padding: 17px;
-  border: 1px solid #444;
-  border-radius: 12px;
-  background: #222;
-  color: white;
-  font-size: 17px;
-  margin-bottom: 30px;
-}
-
-.categories {
-  display: flex;
-  gap: 10px;
-  overflow-x: auto;
-  padding: 5px 0 20px;
-}
-
-.category {
-  background: #292929;
-  color: white;
-  border: none;
-  padding: 13px 22px;
-  border-radius: 30px;
-  font-size: 16px;
-  white-space: nowrap;
-  cursor: pointer;
-}
-
-.category.active {
-  background: #ffcc33;
-  color: black;
-}
-
-.section-title {
-  color: #ffcc33;
-  margin: 25px 0;
-  font-size: 27px;
-}
-
-.meme-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 15px;
-}
-
-.meme-card {
-  background: #292929;
-  padding: 10px;
-  border-radius: 12px;
-  overflow: hidden;
-}
-
-.meme-card img {
-  width: 100%;
-  border-radius: 8px;
-  display: block;
-}
-
-.meme-card h3 {
-  font-size: 16px;
-  margin: 12px 0;
-}
-
-.download {
-  display: block;
-  text-align: center;
-  background: #ffcc33;
-  color: black;
-  padding: 12px;
-  border-radius: 8px;
-  text-decoration: none;
-  font-weight: bold;
-}
-
-.no-results {
-  display: none;
-  text-align: center;
-  color: #ccc;
-  padding: 30px;
-}
-
-footer {
-  background: #181818;
-  text-align: center;
-  padding: 25px;
-  margin-top: 50px;
-  color: #aaa;
-}
-
-@media (max-width: 400px) {
-  .meme-grid {
-    grid-template-columns: 1fr;
-  }
-}
+*{box-sizing:border-box}
+body{margin:0;background:#101018;color:white;font-family:Arial,sans-serif}
+header{padding:18px;text-align:center;background:#191927}
+header img{width:65px;height:65px;object-fit:contain}
+h1{margin:5px;color:#ffcf40}
+.banner{width:100%;max-height:190px;object-fit:cover}
+.container{padding:15px;max-width:900px;margin:auto}
+input,select,button{padding:12px;border-radius:8px;border:0;margin:5px 0}
+input,select{width:100%;background:#252536;color:white}
+button{background:#ffcf40;color:#111;font-weight:bold;cursor:pointer}
+.search{margin:15px 0}
+.categories{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
+.categories button{white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#202030;padding:9px;border-radius:12px}
+.card img{width:100%;height:190px;object-fit:cover;border-radius:8px}
+.card a{display:block;text-align:center;background:#ffcf40;color:#111;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold;margin-top:8px}
+#admin{background:#202030;padding:15px;border-radius:12px;margin:20px 0}
+.hidden{display:none}
+footer{text-align:center;padding:20px;color:#aaa}
+@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 
 <body>
 
 <header>
-  <img src="logo.png" class="logo" alt="MemeStock Logo">
-  <h1>MemeStock</h1>
+<img src="logo.png" alt="MemeStock Logo">
+<h1>MemeStock</h1>
+<p>Free Memes & Meme Templates</p>
 </header>
 
-<img src="banner.png" class="banner" alt="MemeStock Banner">
+<img class="banner" src="banner.png" alt="MemeStock Banner">
 
-<main class="container">
+<div class="container">
 
-  <section class="welcome">
-    <h2>Welcome to MemeStock!</h2>
-    <p>Find your favourite memes and download them for free.</p>
-  </section>
+<div id="loginBox">
+<h2>Admin Login</h2>
+<input id="email" type="email" placeholder="Admin Email">
+<input id="password" type="password" placeholder="Admin Password">
+<button onclick="login()">Login</button>
+<p id="loginMsg"></p>
+</div>
 
-  <input
-    type="text"
-    id="search"
-    class="search"
-    placeholder="Search memes..."
-  >
+<div id="admin" class="hidden">
+<h2>Admin Upload Panel</h2>
 
-  <div class="categories">
-    <button class="category active" data-category="All">All</button>
-    <button class="category" data-category="Meme Templates">Meme Templates</button>
-    <button class="category" data-category="Love">Love</button>
-    <button class="category" data-category="Sad">Sad</button>
-    <button class="category" data-category="Emotional">Emotional</button>
-    <button class="category" data-category="Motivation">Motivation</button>
-    <button class="category" data-category="Memes">Memes</button>
-  </div>
+<input type="file" id="file" accept="image/*">
 
-  <h2 class="section-title">Explore Memes 🔥</h2>
+<select id="category">
+<option>Meme Templates</option>
+<option>Love</option>
+<option>Sad</option>
+<option>Emotional</option>
+<option>Motivation</option>
+<option>Memes</option>
+</select>
 
-  <div class="meme-grid" id="memeGrid">
+<button onclick="uploadMeme()">Upload Meme</button>
+<button onclick="logout()">Logout</button>
+<p id="uploadMsg"></p>
+</div>
 
-    <div class="meme-card" data-category="Memes">
-      <img src="IMG_20261207_121456.jpg" alt="Marketing Meme">
-      <h3>Marketing Be Like 😂</h3>
-      <a class="download"
-         href="IMG_20261207_121456.jpg"
-         download="MemeStock-Marketing.jpg">
-        Download ⬇️
-      </a>
-    </div>
+<input class="search" id="search" placeholder="Search memes..." oninput="showMemes()">
 
-    <div class="meme-card" data-category="Memes">
-      <img src="IMG_20261207_121530.jpg" alt="Piece of Cake Meme">
-      <h3>Piece of Cake 😂</h3>
-      <a class="download"
-         href="IMG_20261207_121530.jpg"
-         download="MemeStock-Cake.jpg">
-        Download ⬇️
-      </a>
-    </div>
+<div class="categories">
+<button onclick="filter('All')">All</button>
+<button onclick="filter('Meme Templates')">Templates</button>
+<button onclick="filter('Love')">Love</button>
+<button onclick="filter('Sad')">Sad</button>
+<button onclick="filter('Emotional')">Emotional</button>
+<button onclick="filter('Motivation')">Motivation</button>
+<button onclick="filter('Memes')">Memes</button>
+</div>
 
-  </div>
+<div class="grid" id="memes"></div>
 
-  <p class="no-results" id="noResults">No memes found!</p>
+</div>
 
-</main>
-
-<footer>
-  <p>© 2026 MemeStock. All Rights Reserved.</p>
-  <p>Memes • Fun • Entertainment ❤️</p>
-</footer>
+<footer>© MemeStock | Free Meme Downloads</footer>
 
 <script>
-const search = document.getElementById("search");
-const cards = document.querySelectorAll(".meme-card");
-const buttons = document.querySelectorAll(".category");
-const noResults = document.getElementById("noResults");
 
+// SUPABASE CONNECTION
+const SUPABASE_URL = "https://rsncemxyjncnzzsqbawy.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_U8kRqVu4rH26sX4o-MzDPQ_hHnw0Xsm";
+
+const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+let allMemes = [];
 let selectedCategory = "All";
 
-function filterMemes() {
-  const query = search.value.toLowerCase();
-  let visibleCount = 0;
+// YOUR OLD MEMES
+const oldMemes = [
+ {name:"IMG_20261207_121456.jpg",category:"Memes"},
+ {name:"IMG_20261207_121530.jpg",category:"Memes"}
+];
 
-  cards.forEach(card => {
-    const title = card.querySelector("h3").textContent.toLowerCase();
-    const category = card.dataset.category;
+// ADMIN LOGIN
+async function login(){
 
-    const matchesSearch = title.includes(query);
-    const matchesCategory =
-      selectedCategory === "All" ||
-      category === selectedCategory;
+ const email=document.getElementById("email").value;
+ const password=document.getElementById("password").value;
+ const msg=document.getElementById("loginMsg");
 
-    if (matchesSearch && matchesCategory) {
-      card.style.display = "block";
-      visibleCount++;
-    } else {
-      card.style.display = "none";
-    }
-  });
+ const {error}=await db.auth.signInWithPassword({
+  email:email,
+  password:password
+ });
 
-  noResults.style.display =
-    visibleCount === 0 ? "block" : "none";
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
+ document.getElementById("loginBox").classList.add("hidden");
+ document.getElementById("admin").classList.remove("hidden");
+
 }
 
-search.addEventListener("input", filterMemes);
+// ADMIN LOGOUT
+async function logout(){
 
-buttons.forEach(button => {
-  button.addEventListener("click", () => {
-    buttons.forEach(btn => btn.classList.remove("active"));
+ await db.auth.signOut();
 
-    button.classList.add("active");
-    selectedCategory = button.dataset.category;
+ document.getElementById("admin").classList.add("hidden");
+ document.getElementById("loginBox").classList.remove("hidden");
 
-    filterMemes();
+}
+
+// UPLOAD MEME
+async function uploadMeme(){
+
+ const file=document.getElementById("file").files[0];
+ const category=document.getElementById("category").value;
+ const msg=document.getElementById("uploadMsg");
+
+ if(!file){
+  msg.textContent="Please select an image.";
+  return;
+ }
+
+ const {data:userData}=await db.auth.getUser();
+
+ if(!userData.user){
+  msg.textContent="Please login first.";
+  return;
+ }
+
+ const safeName=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+
+ const folder=category.replaceAll(" ","_");
+
+ const path=folder+"/"+safeName;
+
+ msg.textContent="Uploading...";
+
+ const {error}=await db.storage.from("memes").upload(path,file,{
+  contentType:file.type,
+  upsert:false
+ });
+
+ if(error){
+  msg.textContent=error.message;
+  return;
+ }
+
+ msg.textContent="Meme uploaded successfully!";
+
+ document.getElementById("file").value="";
+
+ await loadMemes();
+
+}
+
+// LOAD ALL MEMES
+async function loadMemes(){
+
+ allMemes=[];
+
+ oldMemes.forEach(m=>{
+
+  allMemes.push({
+   name:m.name,
+   category:m.category,
+   url:m.name
   });
-});
-</script>
 
+ });
+
+ const {data,error}=await db.storage.from("memes").list("",{
+  limit:100,
+  sortBy:{column:"created_at",order:"desc"}
+ });
+
+ if(error){
+  showMemes();
+  return;
+ }
+
+ for(const folder of data){
+
+  if(folder.id===null){
+
+   const {data:files,error:folderError}=await db.storage.from("memes").list(folder.name,{
+    limit:100,
+    sortBy:{column:"created_at",order:"desc"}
+   });
+
+   if(!folderError && files){
+
+    files.forEach(f=>{
+
+     if(f.name){
+
+      const path=folder.name+"/"+f.name;
+
+      const result=db.storage.from("memes").getPublicUrl(path);
+
+      allMemes.push({
+       name:f.name,
+       category:folder.name.replaceAll("_"," "),
+       url:result.data.publicUrl
+      });
+
+     }
+
+    });
+
+   }
+
+  }
+
+ }
+
+ showMemes();
+
+}
+
+// SHOW MEMES
+function showMemes(){
+
+ const box=document.getElementById("memes");
+ const query=document.getElementById("search").value.toLowerCase();
+
+ box.innerHTML="";
+
+ const filtered=allMemes.filter(m=>
+  (selectedCategory==="All" || m.category===selectedCategory) &&
+  m.name.toLowerCase().includes(query)
+ );
+
+ filtered.forEach(m=>{
+
+  const card=document.createElement("div");
+  card.className="card";
+
+  const img=document.createElement("img");
+  img.src=m.url;
+  img.alt="Meme";
+
+  const link=document.createElement("a");
+  link.href=m.url;
+  link.download=m.name;
+  link.textContent="Download";
+
+  card.appendChild(img);
+  card.appendChild(link);
+
+  box.appendChild(card);
+
+ });
+
+}
+
+// CATEGORY FILTER
+function filter(category){
+
+ selectedCategory=category;
+ showMemes();
+
+}
+
+// INITIAL LOAD
+loadMemes();
+
+</script>
 </body>
   </html>
