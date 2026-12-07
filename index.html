@@ -1,9 +1,12 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MemeStock - Free Memes</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
 *{box-sizing:border-box}
 body{margin:0;background:#101018;color:white;font-family:Arial,sans-serif}
 header{padding:18px;text-align:center;background:#191927}
@@ -23,31 +26,64 @@ button{background:#ffcf40;color:#111;font-weight:bold;cursor:pointer}
 .card a{display:block;text-align:center;background:#ffcf40;color:#111;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold;margin-top:8px}
 #admin{background:#202030;padding:15px;border-radius:12px;margin:20px 0}
 .hidden{display:none}
+.deleteBtn{background:#ff4545;color:white;width:100%;margin-top:8px}
+.adminCard{background:#303044;padding:10px;border-radius:10px;margin:10px 0}
+.adminCard img{width:100%;height:130px;object-fit:cover;border-radius:8px}
 footer{text-align:center;padding:20px;color:#aaa}
 @media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
-</style></head><body><header>
+</style>
+</head>
+
+<body>
+
+<header>
 <img src="logo.png" alt="MemeStock Logo">
 <h1>MemeStock</h1>
 <p>Free Memes & Meme Templates</p>
-</header><img class="banner" src="banner.png" alt="MemeStock Banner"><div class="container"><div id="loginBox">
+</header>
+
+<img class="banner" src="banner.png" alt="MemeStock Banner">
+
+<div class="container">
+
+<div id="loginBox">
 <h2>Admin Login</h2>
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Admin Password">
 <button onclick="login()">Login</button>
 <p id="loginMsg"></p>
-</div><div id="admin" class="hidden">
-<h2>Admin Upload Panel</h2><input type="file" id="file" accept="image/*"><select id="category">
+</div>
+
+<div id="admin" class="hidden">
+
+<h2>Admin Upload Panel</h2>
+
+<input type="file" id="file" accept="image/*">
+
+<select id="category">
 <option>Meme Templates</option>
 <option>Love</option>
 <option>Sad</option>
 <option>Emotional</option>
 <option>Motivation</option>
 <option>Memes</option>
-</select><button onclick="uploadMeme()">Upload Meme</button>
+</select>
+
+<button onclick="uploadMeme()">Upload Meme</button>
 <button onclick="logout()">Logout</button>
 
 <p id="uploadMsg"></p>
-</div><input class="search" id="search" placeholder="Search memes..." oninput="showMemes()"><div class="categories">
+
+<hr>
+
+<h2>Manage Your Memes 🗑️</h2>
+<div id="adminMemes"></div>
+
+</div>
+
+<input class="search" id="search" placeholder="Search memes..." oninput="showMemes()">
+
+<div class="categories">
 <button onclick="filter('All')">All</button>
 <button onclick="filter('Meme Templates')">Templates</button>
 <button onclick="filter('Love')">Love</button>
@@ -55,7 +91,15 @@ footer{text-align:center;padding:20px;color:#aaa}
 <button onclick="filter('Emotional')">Emotional</button>
 <button onclick="filter('Motivation')">Motivation</button>
 <button onclick="filter('Memes')">Memes</button>
-</div><div class="grid" id="memes"></div></div><footer>© MemeStock | Free Meme Downloads</footer><script>
+</div>
+
+<div class="grid" id="memes"></div>
+
+</div>
+
+<footer>© MemeStock | Free Meme Downloads</footer>
+
+<script>
 
 const SUPABASE_URL = "https://rsncemxyjncnzzsqbawy.supabase.co";
 const SUPABASE_KEY = "sb_publishable_U8kRqVu4rH26sX4o-MzDPQ_hHnw0Xsm";
@@ -72,20 +116,24 @@ detectSessionInUrl:true
 }
 );
 
-let allMemes = [];
-let selectedCategory = "All";
+let allMemes=[];
+let selectedCategory="All";
+let isAdmin=false;
 
-const oldMemes = [
+const oldMemes=[
 {name:"IMG_20261207_121456.jpg",category:"Memes"},
 {name:"IMG_20261207_121530.jpg",category:"Memes"}
 ];
 
-// SHOW ADMIN OR LOGIN PANEL
+// LOGIN PANEL
 function setAdminUI(session){
+
+isAdmin=!!session;
 
 if(session){
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("admin").classList.remove("hidden");
+renderAdminMemes();
 }else{
 document.getElementById("admin").classList.add("hidden");
 document.getElementById("loginBox").classList.remove("hidden");
@@ -93,7 +141,7 @@ document.getElementById("loginBox").classList.remove("hidden");
 
 }
 
-// RESTORE SAVED LOGIN SESSION
+// RESTORE SESSION
 async function restoreSession(){
 
 const {data,error}=await db.auth.getSession();
@@ -107,14 +155,11 @@ setAdminUI(data.session);
 
 }
 
-// AUTOMATIC SESSION UPDATE
 db.auth.onAuthStateChange((event,session)=>{
-
 setAdminUI(session);
-
 });
 
-// ADMIN LOGIN
+// LOGIN
 async function login(){
 
 const email=document.getElementById("email").value.trim();
@@ -137,7 +182,7 @@ msg.textContent="Login successful!";
 
 }
 
-// ADMIN LOGOUT
+// LOGOUT
 async function logout(){
 
 const {error}=await db.auth.signOut();
@@ -147,11 +192,9 @@ alert(error.message);
 return;
 }
 
-document.getElementById("loginMsg").textContent="You have logged out.";
-
 }
 
-// UPLOAD MEME
+// UPLOAD
 async function uploadMeme(){
 
 const file=document.getElementById("file").files[0];
@@ -193,7 +236,7 @@ await loadMemes();
 
 }
 
-// LOAD ALL MEMES
+// LOAD MEMES
 async function loadMemes(){
 
 allMemes=[];
@@ -202,7 +245,8 @@ oldMemes.forEach(m=>{
 allMemes.push({
 name:m.name,
 category:m.category,
-url:"./"+m.name
+url:"./"+m.name,
+path:null
 });
 });
 
@@ -233,13 +277,13 @@ files.forEach(f=>{
 if(f.id!==null && f.name){
 
 const path=folder.name+"/"+f.name;
-
 const result=db.storage.from("memes").getPublicUrl(path);
 
 allMemes.push({
 name:f.name,
 category:folder.name.replaceAll("_"," "),
-url:result.data.publicUrl
+url:result.data.publicUrl,
+path:path
 });
 
 }
@@ -253,10 +297,11 @@ url:result.data.publicUrl
 }
 
 showMemes();
+renderAdminMemes();
 
 }
 
-// SHOW MEMES
+// SHOW PUBLIC MEMES
 function showMemes(){
 
 const box=document.getElementById("memes");
@@ -285,10 +330,85 @@ link.textContent="Download";
 
 card.appendChild(img);
 card.appendChild(link);
+box.appendChild(card);
+
+});
+
+}
+
+// ADMIN MEME MANAGEMENT
+function renderAdminMemes(){
+
+const box=document.getElementById("adminMemes");
+
+if(!box || !isAdmin)return;
+
+box.innerHTML="";
+
+const uploaded=allMemes.filter(m=>m.path);
+
+if(uploaded.length===0){
+box.textContent="No uploaded memes yet.";
+return;
+}
+
+uploaded.forEach(m=>{
+
+const card=document.createElement("div");
+card.className="adminCard";
+
+const img=document.createElement("img");
+img.src=m.url;
+
+const name=document.createElement("p");
+name.textContent=m.name;
+
+const category=document.createElement("p");
+category.textContent="Category: "+m.category;
+
+const btn=document.createElement("button");
+btn.className="deleteBtn";
+btn.textContent="Delete 🗑️";
+
+btn.onclick=()=>deleteMeme(m.path,m.name);
+
+card.appendChild(img);
+card.appendChild(name);
+card.appendChild(category);
+card.appendChild(btn);
 
 box.appendChild(card);
 
 });
+
+}
+
+// DELETE MEME
+async function deleteMeme(path,name){
+
+const confirmDelete=confirm(
+"Are you sure you want to permanently delete "+name+"?"
+);
+
+if(!confirmDelete)return;
+
+const {data:userData,error:userError}=await db.auth.getUser();
+
+if(userError || !userData.user){
+alert("Please login again.");
+return;
+}
+
+const {error}=await db.storage.from("memes").remove([path]);
+
+if(error){
+alert("Delete failed: "+error.message);
+return;
+}
+
+alert("Meme deleted successfully!");
+
+await loadMemes();
 
 }
 
@@ -304,5 +424,6 @@ showMemes();
 restoreSession();
 loadMemes();
 
-</script></body>
-                            </html>
+</script>
+</body>
+  </html>
