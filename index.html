@@ -29,82 +29,85 @@ header {
 }
 
 .logo {
-  width: 48px;
-  height: 48px;
+  width: 55px;
+  height: 55px;
   border-radius: 50%;
   object-fit: cover;
 }
 
 header h1 {
-  font-size: 25px;
-  color: #ffcf33;
+  font-size: 28px;
+  color: #ffcc33;
 }
 
 .banner {
   width: 100%;
   display: block;
-  max-height: 320px;
+  max-height: 350px;
   object-fit: cover;
 }
 
 .container {
-  padding: 18px;
+  padding: 20px;
   max-width: 1100px;
   margin: auto;
 }
 
 .welcome {
   text-align: center;
-  padding: 25px 10px;
+  padding: 65px 10px;
 }
 
 .welcome h2 {
-  color: #ffcf33;
-  font-size: 27px;
-  margin-bottom: 10px;
+  color: #ffcc33;
+  font-size: 30px;
+  margin-bottom: 15px;
 }
 
 .welcome p {
   color: #ccc;
+  font-size: 18px;
+  line-height: 1.5;
 }
 
 .search {
   width: 100%;
-  padding: 14px;
+  padding: 17px;
   border: 1px solid #444;
-  border-radius: 10px;
+  border-radius: 12px;
   background: #222;
   color: white;
-  font-size: 16px;
-  margin: 20px 0;
+  font-size: 17px;
+  margin-bottom: 30px;
 }
 
 .categories {
   display: flex;
   gap: 10px;
   overflow-x: auto;
-  padding: 10px 0 20px;
+  padding: 5px 0 20px;
 }
 
 .category {
   background: #292929;
   color: white;
   border: none;
-  padding: 11px 16px;
-  border-radius: 20px;
+  padding: 13px 22px;
+  border-radius: 30px;
+  font-size: 16px;
   white-space: nowrap;
   cursor: pointer;
 }
 
-.category.active,
-.category:hover {
-  background: #ffcf33;
+.category.active {
+  background: #ffcc33;
   color: black;
 }
 
 .section-title {
-  margin: 20px 0;
-  color: #ffcf33;
+  color: #ffcc33;
+  margin: 25px 0;
+  font-size: 27px;
 }
 
 .meme-grid {
@@ -113,64 +116,53 @@ header h1 {
   gap: 15px;
 }
 
-.card {
-  background: #202020;
+.meme-card {
+  background: #292929;
+  padding: 10px;
   border-radius: 12px;
   overflow: hidden;
-  text-align: center;
-  padding-bottom: 12px;
 }
 
-.meme-image {
-  min-height: 150px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-direction: column;
-  padding: 15px;
-  background: #303030;
-  font-size: 55px;
+.meme-card img {
+  width: 100%;
+  border-radius: 8px;
+  display: block;
 }
 
-.meme-image p {
-  font-size: 15px;
-  font-weight: bold;
-  margin-top: 12px;
-}
-
-.card h3 {
-  font-size: 15px;
-  margin: 12px 5px;
+.meme-card h3 {
+  font-size: 16px;
+  margin: 12px 0;
 }
 
 .download {
-  background: #ffcf33;
+  display: block;
+  text-align: center;
+  background: #ffcc33;
   color: black;
-  border: none;
-  padding: 10px 18px;
-  border-radius: 7px;
+  padding: 12px;
+  border-radius: 8px;
+  text-decoration: none;
   font-weight: bold;
-  cursor: pointer;
 }
 
-.empty {
-  color: #aaa;
-  text-align: center;
-  padding: 25px;
+.no-results {
   display: none;
+  text-align: center;
+  color: #ccc;
+  padding: 30px;
 }
 
 footer {
   background: #181818;
   text-align: center;
-  padding: 22px;
-  margin-top: 35px;
+  padding: 25px;
+  margin-top: 50px;
   color: #aaa;
 }
 
-@media (min-width: 700px) {
+@media (max-width: 400px) {
   .meme-grid {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: 1fr;
   }
 }
 </style>
@@ -185,7 +177,7 @@ footer {
 
 <img src="banner.png" class="banner" alt="MemeStock Banner">
 
-<div class="container">
+<main class="container">
 
   <section class="welcome">
     <h2>Welcome to MemeStock!</h2>
@@ -213,143 +205,82 @@ footer {
 
   <div class="meme-grid" id="memeGrid">
 
-    <div class="card" data-category="Memes" data-name="Funny Panda">
-      <div class="meme-image" id="meme1">
-        😂
-        <p>When life gives you problems!</p>
-      </div>
-      <h3>Funny Meme</h3>
-      <button class="download" onclick="downloadMeme('meme1','Funny-Meme')">Download</button>
+    <div class="meme-card" data-category="Memes">
+      <img src="IMG_20261207_121456.jpg" alt="Marketing Meme">
+      <h3>Marketing Be Like 😂</h3>
+      <a class="download"
+         href="IMG_20261207_121456.jpg"
+         download="MemeStock-Marketing.jpg">
+        Download ⬇️
+      </a>
     </div>
 
-    <div class="card" data-category="Love" data-name="Love">
-      <div class="meme-image" id="meme2">
-        ❤️
-        <p>Some feelings never change.</p>
-      </div>
-      <h3>Love</h3>
-      <button class="download" onclick="downloadMeme('meme2','Love-Meme')">Download</button>
-    </div>
-
-    <div class="card" data-category="Sad" data-name="Sad">
-      <div class="meme-image" id="meme3">
-        🥺
-        <p>Smiling outside, broken inside.</p>
-      </div>
-      <h3>Sad Feelings</h3>
-      <button class="download" onclick="downloadMeme('meme3','Sad-Meme')">Download</button>
-    </div>
-
-    <div class="card" data-category="Emotional" data-name="Emotional">
-      <div class="meme-image" id="meme4">
-        💔
-        <p>Some memories stay forever.</p>
-      </div>
-      <h3>Emotional</h3>
-      <button class="download" onclick="downloadMeme('meme4','Emotional-Meme')">Download</button>
-    </div>
-
-    <div class="card" data-category="Motivation" data-name="Motivation">
-      <div class="meme-image" id="meme5">
-        💪
-        <p>Never give up on your dreams!</p>
-      </div>
-      <h3>Motivation</h3>
-      <button class="download" onclick="downloadMeme('meme5','Motivation-Meme')">Download</button>
-    </div>
-
-    <div class="card" data-category="Meme Templates" data-name="Template">
-      <div class="meme-image" id="meme6">
-        🤔
-        <p>Think before you react!</p>
-      </div>
-      <h3>Meme Template</h3>
-      <button class="download" onclick="downloadMeme('meme6','Meme-Template')">Download</button>
+    <div class="meme-card" data-category="Memes">
+      <img src="IMG_20261207_121530.jpg" alt="Piece of Cake Meme">
+      <h3>Piece of Cake 😂</h3>
+      <a class="download"
+         href="IMG_20261207_121530.jpg"
+         download="MemeStock-Cake.jpg">
+        Download ⬇️
+      </a>
     </div>
 
   </div>
 
-  <p class="empty" id="empty">No memes found!</p>
+  <p class="no-results" id="noResults">No memes found!</p>
 
-</div>
+</main>
 
 <footer>
   <p>© 2026 MemeStock. All Rights Reserved.</p>
-  <p>Memes • Fun • Entertainment</p>
+  <p>Memes • Fun • Entertainment ❤️</p>
 </footer>
 
 <script>
-let selectedCategory = "All";
-
-const cards = document.querySelectorAll(".card");
 const search = document.getElementById("search");
+const cards = document.querySelectorAll(".meme-card");
 const buttons = document.querySelectorAll(".category");
+const noResults = document.getElementById("noResults");
+
+let selectedCategory = "All";
 
 function filterMemes() {
   const query = search.value.toLowerCase();
-  let visible = 0;
+  let visibleCount = 0;
 
   cards.forEach(card => {
+    const title = card.querySelector("h3").textContent.toLowerCase();
     const category = card.dataset.category;
-    const name = card.dataset.name.toLowerCase();
 
-    const categoryMatch =
-      selectedCategory === "All" || category === selectedCategory;
+    const matchesSearch = title.includes(query);
+    const matchesCategory =
+      selectedCategory === "All" ||
+      category === selectedCategory;
 
-    const searchMatch = name.includes(query);
-
-    if (categoryMatch && searchMatch) {
+    if (matchesSearch && matchesCategory) {
       card.style.display = "block";
-      visible++;
+      visibleCount++;
     } else {
       card.style.display = "none";
     }
   });
 
-  document.getElementById("empty").style.display =
-    visible === 0 ? "block" : "none";
+  noResults.style.display =
+    visibleCount === 0 ? "block" : "none";
 }
-
-buttons.forEach(button => {
-  button.addEventListener("click", () => {
-    buttons.forEach(b => b.classList.remove("active"));
-    button.classList.add("active");
-
-    selectedCategory = button.dataset.category;
-    filterMemes();
-  });
-});
 
 search.addEventListener("input", filterMemes);
 
-function downloadMeme(id, filename) {
-  const element = document.getElementById(id);
+buttons.forEach(button => {
+  button.addEventListener("click", () => {
+    buttons.forEach(btn => btn.classList.remove("active"));
 
-  const text = element.querySelector("p").innerText;
-  const emoji = element.firstChild.textContent.trim();
+    button.classList.add("active");
+    selectedCategory = button.dataset.category;
 
-  const svg = `
-  <svg xmlns="http://www.w3.org/2000/svg" width="600" height="600">
-    <rect width="100%" height="100%" fill="#303030"/>
-    <text x="300" y="260" font-size="130" text-anchor="middle">${emoji}</text>
-    <foreignObject x="30" y="330" width="540" height="150">
-      <div xmlns="http://www.w3.org/1999/xhtml"
-      style="color:white;font:bold 32px Arial;text-align:center;">
-      ${text}
-      </div>
-    </foreignObject>
-  </svg>`;
-
-  const blob = new Blob([svg], {type: "image/svg+xml"});
-  const url = URL.createObjectURL(blob);
-
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = filename + ".svg";
-  link.click();
-
-  URL.revokeObjectURL(url);
-}
+    filterMemes();
+  });
+});
 </script>
 
 </body>
