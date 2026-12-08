@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -35,6 +36,23 @@ button:disabled{opacity:.6}
 .sectionTitle{color:#ffcf40;margin-top:15px}
 
 .search{margin:15px 0}
+
+/* TOTAL MEMES COUNTER */
+.counter{
+background:#202030;
+border:1px solid #ffcf40;
+padding:14px;
+border-radius:10px;
+text-align:center;
+margin:12px 0;
+font-size:17px;
+font-weight:bold;
+}
+.counter span{
+color:#ffcf40;
+font-size:24px;
+}
+
 .categories{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
 .categories button{white-space:nowrap}
 .grid{display:grid;grid-template-columns:1fr;gap:18px}
@@ -148,6 +166,11 @@ Save Website Settings
 </div>
 
 <input class="search" id="search" placeholder="Search memes..." oninput="showMemes()">
+
+<!-- TOTAL MEMES COUNTER -->
+<div class="counter">
+Total Memes: <span id="totalMemeCount">0</span>
+</div>
 
 <div class="categories">
 <button onclick="filter('All')">All</button>
@@ -485,6 +508,9 @@ const box=document.getElementById("memes");
 const query=document.getElementById("search").value.toLowerCase();
 box.innerHTML="";
 
+/* UPDATE TOTAL MEMES COUNT */
+document.getElementById("totalMemeCount").textContent=allMemes.length;
+
 const filtered=allMemes.filter(m=>
 (selectedCategory==="All" || m.category===selectedCategory) &&
 (
@@ -733,3 +759,4 @@ loadMemes();
 </script>
 </body>
   </html>
+  
