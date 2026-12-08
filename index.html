@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -33,6 +34,14 @@ button:disabled{opacity:.6}
 .profilePreview{width:90px;height:90px;border-radius:50%;object-fit:cover}
 .saveSettings{width:100%;background:#55d68b;color:#111;margin-top:12px}
 .sectionTitle{color:#ffcf40;margin-top:15px}
+
+/* DASHBOARD STATISTICS */
+.statsGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:15px 0}
+.statCard{background:#303044;padding:14px 5px;border-radius:10px;text-align:center;min-width:0}
+.statIcon{font-size:24px}
+.statNumber{font-size:24px;font-weight:bold;color:#ffcf40;margin:8px 0;overflow-wrap:anywhere}
+.statLabel{font-size:12px;color:#ccc}
+.statsNote{font-size:11px;color:#aaa;text-align:center}
 
 .search{margin:15px 0}
 .categories{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
@@ -86,6 +95,32 @@ footer{text-align:center;padding:20px;color:#aaa}
 <div id="admin" class="hidden">
 
 <h2>Admin Dashboard</h2>
+
+<!-- STATISTICS -->
+<div class="statsGrid">
+  <div class="statCard">
+    <div class="statIcon">👥</div>
+    <div class="statNumber" id="visitorCount">0</div>
+    <div class="statLabel">Visitors</div>
+  </div>
+
+  <div class="statCard">
+    <div class="statIcon">👁️</div>
+    <div class="statNumber" id="viewCount">0</div>
+    <div class="statLabel">Meme Views</div>
+  </div>
+
+  <div class="statCard">
+    <div class="statIcon">⬇️</div>
+    <div class="statNumber" id="downloadCount">0</div>
+    <div class="statLabel">Downloads</div>
+  </div>
+</div>
+
+<p class="statsNote">Statistics refresh automatically when events are recorded.</p>
+<button onclick="loadStatistics()" style="width:100%;background:#45455e;color:white">🔄 Refresh Statistics</button>
+
+<hr>
 
 <button class="settingsButton" onclick="toggleSettings()">
 ⚙️ Website Settings
@@ -203,6 +238,74 @@ const categories=[
 "Meme Templates","Love","Sad","Emotional","Motivation","Memes"
 ];
 
+/* VISITOR AND MEME STATISTICS */
+
+function getVisitorId(){
+try{
+let id=localStorage.getItem("memestock_visitor_id");
+if(!id){
+id="visitor_"+Date.now()+"_"+Math.random().toString(36).slice(2,15);
+localStorage.setItem("memestock_visitor_id",id);
+}
+return id;
+}catch(error){
+return "visitor_"+Date.now()+"_"+Math.random().toString(36).slice(2,15);
+}
+}
+
+async function trackVisitor(){
+try{
+const {error}=await db.rpc("track_visitor",{
+p_visitor_id:getVisitorId()
+});
+if(error)console.log("Visitor tracking:",error.message);
+}catch(error){
+console.log("Visitor tracking failed:",error);
+}
+}
+
+async function trackMemeEvent(eventType,path){
+if(!path)return;
+try{
+const {error}=await db.rpc("track_meme_event",{
+p_event_type:eventType,
+p_meme_path:path
+});
+if(error){
+console.log("Meme tracking:",error.message);
+return;
+}
+loadStatistics();
+}catch(error){
+console.log("Meme tracking failed:",error);
+}
+}
+
+async function loadStatistics(){
+try{
+const {data,error}=await db.rpc("get_site_stats");
+if(error){
+console.log("Statistics error:",error.message);
+return;
+}
+if(!data)return;
+
+document.getElementById("visitorCount").textContent=
+Number(data.visitors||0).toLocaleString();
+
+document.getElementById("viewCount").textContent=
+Number(data.views||0).toLocaleString();
+
+document.getElementById("downloadCount").textContent=
+Number(data.downloads||0).toLocaleString();
+
+}catch(error){
+console.log("Could not load statistics:",error);
+}
+}
+
+/* LOGIN */
+
 function openLogin(){
 document.getElementById("loginBox").classList.remove("hidden");
 document.getElementById("loginBox").scrollIntoView({behavior:"smooth"});
@@ -223,6 +326,7 @@ if(session){
 document.getElementById("loginBox").classList.add("hidden");
 document.getElementById("admin").classList.remove("hidden");
 renderAdminMemes();
+loadStatistics();
 }else{
 document.getElementById("admin").classList.add("hidden");
 document.getElementById("settingsPanel").classList.add("hidden");
@@ -467,9 +571,10 @@ renderAdminMemes();
 
 /* FULL PHOTO */
 
-function openPhoto(url){
+function openPhoto(url,path){
 document.getElementById("modalImage").src=url;
 document.getElementById("photoModal").style.display="flex";
+trackMemeEvent("view",path);
 }
 
 function closePhoto(){
@@ -502,7 +607,7 @@ card.className="card";
 const img=document.createElement("img");
 img.src=m.url;
 img.alt="Meme";
-img.onclick=()=>openPhoto(m.url);
+img.onclick=()=>openPhoto(m.url,m.path||("legacy/"+m.name));
 card.appendChild(img);
 
 if(m.caption){
@@ -524,6 +629,9 @@ link.href=m.url;
 link.download=m.name;
 link.className="downloadBtn";
 link.textContent="Download";
+link.addEventListener("click",()=>{
+trackMemeEvent("download",m.path||("legacy/"+m.name));
+});
 card.appendChild(link);
 
 if(m.caption || m.hashtags){
@@ -729,6 +837,7 @@ showMemes();
 restoreSession();
 loadSiteDesign();
 loadMemes();
+trackVisitor();
 
 </script>
 </body>
