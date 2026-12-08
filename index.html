@@ -4,23 +4,68 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="google-site-verification" content="n3zHe71lvIEQ8kPqclIfmLOPOy1mcbpsQXDrAjfuKLA">
-<title>MemeStock - Free Memes</title>
+<title>MemeStock - Free Memes & Meme Templates</title>
+<meta name="description" content="Download free memes, funny images, love memes, sad memes and meme templates at MemeStock.">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:#101018;color:white;font-family:Arial,sans-serif}
-header{padding:18px;text-align:center;background:#191927}
+header{padding:15px;text-align:center;background:#191927}
 header img{width:65px;height:65px;object-fit:contain;border-radius:50%}
-h1{margin:5px;color:#ffcf40}
-.banner{width:100%;max-height:190px;object-fit:cover;display:block}
-.container{padding:12px;max-width:900px;margin:auto}
-input,select,textarea,button{padding:12px;border-radius:8px;border:0;margin:5px 0}
-input,select,textarea{width:100%;background:#252536;color:white}
-textarea{min-height:75px;resize:vertical}
-button{background:#ffcf40;color:#111;font-weight:bold;cursor:pointer}
-button:disabled{opacity:.6}
-.hidden{display:none!important}
+h1{margin:5px;color:#ffcf40;font-size:29px}
+header p{margin:5px;color:#ccc}
+
+.banner{width:100%;max-height:210px;object-fit:cover;display:block}
+
+.container{padding:14px;max-width:1100px;margin:auto}
+
+.hero{
+background:linear-gradient(135deg,#25253a,#171725);
+padding:25px 16px;
+border-radius:15px;
+text-align:center;
+margin:15px 0;
+border:1px solid #35354a;
+}
+.hero h2{color:#ffcf40;font-size:25px;margin:0 0 10px}
+.hero p{color:#ddd;line-height:1.5;margin:0 0 15px}
+.hero button{padding:11px 22px;border-radius:25px}
+
+.sectionHeading{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+margin:25px 0 12px;
+}
+.sectionHeading h2{color:#ffcf40;font-size:20px;margin:0}
+.sectionHeading button{
+background:transparent;
+color:#ffcf40;
+border:1px solid #ffcf40;
+padding:7px 12px;
+font-size:12px;
+}
+
+.categoryTiles{
+display:grid;
+grid-template-columns:repeat(2,1fr);
+gap:10px;
+margin:12px 0 20px;
+}
+.categoryTile{
+background:#252536;
+border:1px solid #39394e;
+border-radius:12px;
+padding:17px 8px;
+text-align:center;
+cursor:pointer;
+font-weight:bold;
+}
+.categoryTile span{display:block;font-size:25px;margin-bottom:7px}
+.categoryTile:active{transform:scale(.97)}
 
 #loginBox,#admin{background:#202030;padding:15px;border-radius:12px;margin:20px 0}
 .adminCard{background:#303044;padding:10px;border-radius:10px;margin:10px 0}
@@ -34,30 +79,61 @@ button:disabled{opacity:.6}
 .saveSettings{width:100%;background:#55d68b;color:#111;margin-top:12px}
 .sectionTitle{color:#ffcf40;margin-top:15px}
 
-.search{margin:15px 0}
-.categories{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
-.categories button{white-space:nowrap}
-.grid{display:grid;grid-template-columns:1fr;gap:18px}
-.card{background:#202030;padding:10px;border-radius:12px}
+.searchArea{
+display:flex;
+gap:7px;
+align-items:center;
+margin:18px 0 8px;
+}
+.searchArea input{flex:1;min-width:0}
+.searchArea button{margin:5px 0;padding:11px 14px}
+.searchInfo{font-size:13px;color:#aaa;margin:5px 0 12px}
+
+.categories{display:flex;gap:8px;overflow-x:auto;margin:12px 0;padding-bottom:5px}
+.categories button{white-space:nowrap;flex-shrink:0}
+.categories button.active{background:#fff;color:#111}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:#202030;padding:9px;border-radius:12px;min-width:0}
 .card img{width:100%;height:auto;max-height:75vh;object-fit:contain;display:block;border-radius:8px;background:#111;cursor:zoom-in}
 
-.downloadBtn{display:inline-block;background:#ffcf40;color:#111;padding:7px 13px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:bold;margin-top:8px}
-.captionText{white-space:pre-wrap;line-height:1.5;margin:10px 0}
+.downloadBtn{display:inline-block;background:#ffcf40;color:#111;padding:8px 12px;border-radius:6px;text-decoration:none;font-size:13px;font-weight:bold;margin-top:8px}
+.captionText{white-space:pre-wrap;line-height:1.5;margin:10px 0;overflow-wrap:anywhere}
 .hashtagText{color:#ffcf40;overflow-wrap:anywhere}
 .copyBtn{background:#55d68b;color:#111;padding:8px 12px;font-size:13px}
 .deleteBtn{background:#ff4545;color:white;width:100%;margin-top:8px}
 .editBtn{background:#48a8ff;color:#111;width:100%;margin-top:8px}
 
-footer{text-align:center;padding:20px;color:#aaa}
+.emptyMessage{
+background:#202030;
+padding:20px;
+border-radius:10px;
+text-align:center;
+color:#bbb;
+grid-column:1/-1;
+}
+
+footer{text-align:center;padding:25px;color:#aaa}
 .adminLink{color:#888;font-size:11px;text-decoration:none;display:inline-block;margin-top:10px}
 
 #photoModal{display:none;position:fixed;z-index:9999;inset:0;background:rgba(0,0,0,.96);align-items:center;justify-content:center;padding:12px}
 #photoModal img{max-width:100%;max-height:92vh;object-fit:contain}
 #closeModal{position:absolute;top:12px;right:18px;color:white;font-size:32px;cursor:pointer;background:transparent}
 
+.hidden{display:none!important}
+input,select,textarea,button{padding:12px;border-radius:8px;border:0;margin:5px 0}
+input,select,textarea{width:100%;background:#252536;color:white}
+textarea{min-height:75px;resize:vertical}
+button{background:#ffcf40;color:#111;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
+
 @media(min-width:700px){
-.grid{grid-template-columns:repeat(2,1fr)}
-.card img{max-height:600px}
+.container{padding:20px}
+.hero{padding:35px}
+.hero h2{font-size:32px}
+.categoryTiles{grid-template-columns:repeat(3,1fr)}
+.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card img{max-height:450px}
 }
 </style>
 </head>
@@ -87,15 +163,11 @@ footer{text-align:center;padding:20px;color:#aaa}
 
 <h2>Admin Dashboard</h2>
 
-<button class="settingsButton" onclick="toggleSettings()">
-⚙️ Website Settings
-</button>
+<button class="settingsButton" onclick="toggleSettings()">⚙️ Website Settings</button>
 
 <div id="settingsPanel" class="settingsPanel hidden">
-
 <h3 class="sectionTitle">Website Settings</h3>
 <p>Yahin se apni website ka design manage karo.</p>
-
 <hr>
 
 <h3>Profile Photo / Logo</h3>
@@ -110,18 +182,12 @@ footer{text-align:center;padding:20px;color:#aaa}
 <label>Choose New Banner</label>
 <input type="file" id="bannerFile" accept="image/*">
 
-<button class="saveSettings" id="saveSettingsBtn" onclick="saveWebsiteSettings()">
-Save Website Settings
-</button>
-
+<button class="saveSettings" id="saveSettingsBtn" onclick="saveWebsiteSettings()">Save Website Settings</button>
 <p id="designMsg"></p>
-
 </div>
 
 <hr>
-
 <h2>Upload New Meme</h2>
-
 <input type="file" id="file" accept="image/*">
 
 <select id="category">
@@ -138,28 +204,75 @@ Save Website Settings
 
 <button onclick="uploadMeme()">Upload Meme</button>
 <button onclick="logout()">Logout</button>
-
 <p id="uploadMsg"></p>
 
 <hr>
 <h2>Manage Your Memes</h2>
 <div id="adminMemes"></div>
-
 </div>
 
-<input class="search" id="search" placeholder="Search memes..." oninput="showMemes()">
+<!-- HOMEPAGE -->
+<section class="hero" id="heroSection">
+<h2>Free Memes. Free Templates. Unlimited Fun.</h2>
+<p>Discover funny memes, love images, emotional posts and creative meme templates. Find your favourite and download it for free!</p>
+<button onclick="scrollToMemes()">Explore Memes ↓</button>
+</section>
 
-<div class="categories">
-<button onclick="filter('All')">All</button>
-<button onclick="filter('Meme Templates')">Templates</button>
-<button onclick="filter('Love')">Love</button>
-<button onclick="filter('Sad')">Sad</button>
-<button onclick="filter('Emotional')">Emotional</button>
-<button onclick="filter('Motivation')">Motivation</button>
-<button onclick="filter('Memes')">Memes</button>
+<div class="sectionHeading">
+<h2>Explore Categories</h2>
+</div>
+
+<div class="categoryTiles" id="categoryTiles">
+<div class="categoryTile" onclick="filter('Meme Templates')"><span>🎨</span>Meme Templates</div>
+<div class="categoryTile" onclick="filter('Love')"><span>❤️</span>Love</div>
+<div class="categoryTile" onclick="filter('Sad')"><span>😔</span>Sad</div>
+<div class="categoryTile" onclick="filter('Emotional')"><span>🥺</span>Emotional</div>
+<div class="categoryTile" onclick="filter('Motivation')"><span>🔥</span>Motivation</div>
+<div class="categoryTile" onclick="filter('Memes')"><span>😂</span>Memes</div>
+</div>
+
+<!-- LATEST -->
+<div id="latestSection">
+<div class="sectionHeading">
+<h2>🆕 Latest Memes</h2>
+<button onclick="filter('All')">View All</button>
+</div>
+<div class="grid" id="latestMemes"></div>
+</div>
+
+<!-- TRENDING -->
+<div id="trendingSection">
+<div class="sectionHeading">
+<h2>🔥 Trending Memes</h2>
+</div>
+<div class="grid" id="trendingMemes"></div>
+</div>
+
+<!-- SEARCH AND ALL MEMES -->
+<div id="allMemesSection">
+<div class="sectionHeading">
+<h2 id="mainMemesTitle">Explore All Memes</h2>
+</div>
+
+<div class="searchArea">
+<input class="search" id="search" placeholder="Search memes, captions, hashtags..." oninput="showMemes()">
+<button onclick="clearSearch()">Clear</button>
+</div>
+<p class="searchInfo" id="searchInfo">Browse and download free memes.</p>
+
+<div class="categories" id="categoryButtons">
+<button class="active" onclick="filter('All',this)">All</button>
+<button onclick="filter('Meme Templates',this)">Templates</button>
+<button onclick="filter('Love',this)">Love</button>
+<button onclick="filter('Sad',this)">Sad</button>
+<button onclick="filter('Emotional',this)">Emotional</button>
+<button onclick="filter('Motivation',this)">Motivation</button>
+<button onclick="filter('Memes',this)">Memes</button>
 </div>
 
 <div class="grid" id="memes"></div>
+</div>
+
 </div>
 
 <footer>
@@ -174,20 +287,13 @@ Save Website Settings
 </div>
 
 <script>
-
 const SUPABASE_URL="https://rsncemxyjncnzzsqbawy.supabase.co";
 const SUPABASE_KEY="sb_publishable_U8kRqVu4rH26sX4o-MzDPQ_hHnw0Xsm";
 
 const db=window.supabase.createClient(
 SUPABASE_URL,
 SUPABASE_KEY,
-{
-auth:{
-persistSession:true,
-autoRefreshToken:true,
-detectSessionInUrl:true
-}
-}
+{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}
 );
 
 let allMemes=[];
@@ -199,9 +305,7 @@ const oldMemes=[
 {name:"IMG_20261207_121530.jpg",category:"Memes"}
 ];
 
-const categories=[
-"Meme Templates","Love","Sad","Emotional","Motivation","Memes"
-];
+const categories=["Meme Templates","Love","Sad","Emotional","Motivation","Memes"];
 
 function openLogin(){
 document.getElementById("loginBox").classList.remove("hidden");
@@ -261,7 +365,6 @@ closeLogin();
 /* WEBSITE SETTINGS */
 
 function loadSiteDesign(){
-
 const banner=db.storage.from("memes").getPublicUrl("site-assets/banner").data.publicUrl+"?v="+Date.now();
 const logo=db.storage.from("memes").getPublicUrl("site-assets/logo").data.publicUrl+"?v="+Date.now();
 
@@ -280,11 +383,7 @@ img.src=url;
 }
 
 async function saveWebsiteSettings(){
-
-if(!isAdmin){
-alert("Please login first.");
-return;
-}
+if(!isAdmin){alert("Please login first.");return;}
 
 const logoFile=document.getElementById("logoFile").files[0];
 const bannerFile=document.getElementById("bannerFile").files[0];
@@ -314,8 +413,7 @@ let success=[];
 
 if(logoFile){
 const {error}=await db.storage.from("memes").upload(
-"site-assets/logo",
-logoFile,
+"site-assets/logo",logoFile,
 {contentType:logoFile.type,upsert:true,cacheControl:"0"}
 );
 if(error){
@@ -329,8 +427,7 @@ success.push("Profile photo");
 
 if(bannerFile){
 const {error}=await db.storage.from("memes").upload(
-"site-assets/banner",
-bannerFile,
+"site-assets/banner",bannerFile,
 {contentType:bannerFile.type,upsert:true,cacheControl:"0"}
 );
 if(error){
@@ -346,11 +443,9 @@ success.push("Banner");
 
 document.getElementById("logoFile").value="";
 document.getElementById("bannerFile").value="";
-
 loadSiteDesign();
 
 msg.textContent=success.join(" and ")+" changed successfully!";
-
 button.disabled=false;
 button.textContent="Save Website Settings";
 }
@@ -366,7 +461,6 @@ return category.replaceAll(" ","_");
 }
 
 async function uploadMeme(){
-
 const file=document.getElementById("file").files[0];
 const category=document.getElementById("category").value;
 const caption=document.getElementById("newCaption").value.trim();
@@ -379,7 +473,6 @@ const {data:userData,error:userError}=await db.auth.getUser();
 if(userError || !userData.user){msg.textContent="Please login first.";return;}
 
 const path=folderName(category)+"/"+Date.now()+"_"+safeFileName(file.name);
-
 msg.textContent="Uploading...";
 
 const {error}=await db.storage.from("memes").upload(path,file,{
@@ -407,7 +500,6 @@ await loadMemes();
 /* LOAD MEMES */
 
 async function loadMemes(){
-
 allMemes=[];
 
 const {data:details}=await db.from("meme_details").select("*");
@@ -417,7 +509,7 @@ const detailsMap={};
 oldMemes.forEach(m=>{
 allMemes.push({
 name:m.name,category:m.category,url:"./"+m.name,
-path:null,caption:"",hashtags:""
+path:null,caption:"",hashtags:"",createdAt:0
 });
 });
 
@@ -432,11 +524,9 @@ return;
 }
 
 for(const folder of data){
-
 if(folder.name==="site-assets")continue;
 
 if(folder.id===null){
-
 const {data:files,error:folderError}=await db.storage.from("memes").list(folder.name,{
 limit:100,sortBy:{column:"created_at",order:"desc"}
 });
@@ -453,7 +543,8 @@ name:f.name,
 category:folder.name.replaceAll("_"," "),
 url,path,
 caption:detail.caption||"",
-hashtags:detail.hashtags||""
+hashtags:detail.hashtags||"",
+createdAt:f.created_at ? new Date(f.created_at).getTime() : 0
 });
 }
 });
@@ -461,8 +552,35 @@ hashtags:detail.hashtags||""
 }
 }
 
+allMemes.sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
 showMemes();
+renderHomepageSections();
 renderAdminMemes();
+}
+
+/* HOMEPAGE SECTIONS */
+
+function renderHomepageSections(){
+const latestBox=document.getElementById("latestMemes");
+const trendingBox=document.getElementById("trendingMemes");
+
+latestBox.innerHTML="";
+trendingBox.innerHTML="";
+
+const latest=allMemes.slice(0,4);
+const trending=allMemes.slice(0,4);
+
+if(latest.length===0){
+latestBox.innerHTML='<div class="emptyMessage">No memes uploaded yet. Check back soon!</div>';
+}else{
+latest.forEach(m=>latestBox.appendChild(createMemeCard(m)));
+}
+
+if(trending.length===0){
+trendingBox.innerHTML='<div class="emptyMessage">Memes will appear here soon!</div>';
+}else{
+trending.forEach(m=>trendingBox.appendChild(createMemeCard(m)));
+}
 }
 
 /* FULL PHOTO */
@@ -477,31 +595,16 @@ document.getElementById("photoModal").style.display="none";
 document.getElementById("modalImage").src="";
 }
 
-/* SHOW MEMES */
+/* MEME CARD */
 
-function showMemes(){
-
-const box=document.getElementById("memes");
-const query=document.getElementById("search").value.toLowerCase();
-box.innerHTML="";
-
-const filtered=allMemes.filter(m=>
-(selectedCategory==="All" || m.category===selectedCategory) &&
-(
-m.name.toLowerCase().includes(query) ||
-m.caption.toLowerCase().includes(query) ||
-m.hashtags.toLowerCase().includes(query)
-)
-);
-
-filtered.forEach(m=>{
-
+function createMemeCard(m){
 const card=document.createElement("div");
 card.className="card";
 
 const img=document.createElement("img");
 img.src=m.url;
-img.alt="Meme";
+img.alt=m.caption || "Free Meme";
+img.loading="lazy";
 img.onclick=()=>openPhoto(m.url);
 card.appendChild(img);
 
@@ -534,202 +637,56 @@ copy.onclick=()=>copyCaption(m.caption,m.hashtags);
 card.appendChild(copy);
 }
 
-box.appendChild(card);
-});
+return card;
 }
 
-async function copyCaption(caption,hashtags){
+/* SHOW MEMES */
 
-const textToCopy=[caption,hashtags].filter(Boolean).join("\n\n");
-
-try{
-await navigator.clipboard.writeText(textToCopy);
-alert("Caption copied!");
-}catch(error){
-const temp=document.createElement("textarea");
-temp.value=textToCopy;
-document.body.appendChild(temp);
-temp.select();
-document.execCommand("copy");
-temp.remove();
-alert("Caption copied!");
-}
-}
-
-/* ADMIN MEME MANAGEMENT */
-
-function renderAdminMemes(){
-
-const box=document.getElementById("adminMemes");
-if(!box || !isAdmin)return;
+function showMemes(){
+const box=document.getElementById("memes");
+const query=document.getElementById("search").value.toLowerCase().trim();
 box.innerHTML="";
 
-const uploaded=allMemes.filter(m=>m.path);
-
-if(uploaded.length===0){
-box.textContent="No uploaded memes yet.";
-return;
-}
-
-uploaded.forEach(m=>{
-
-const card=document.createElement("div");
-card.className="adminCard";
-
-const img=document.createElement("img");
-img.src=m.url;
-
-const name=document.createElement("p");
-name.textContent=m.name;
-
-const category=document.createElement("p");
-category.textContent="Category: "+m.category;
-
-const editBox=document.createElement("div");
-editBox.className="editBox";
-
-const title=document.createElement("h3");
-title.textContent="Edit Meme & Caption";
-
-const newImage=document.createElement("input");
-newImage.type="file";
-newImage.accept="image/*";
-
-const editCategory=document.createElement("select");
-categories.forEach(c=>{
-const option=document.createElement("option");
-option.value=c;
-option.textContent=c;
-if(c===m.category)option.selected=true;
-editCategory.appendChild(option);
-});
-
-const editCaption=document.createElement("textarea");
-editCaption.placeholder="Write caption...";
-editCaption.value=m.caption;
-
-const editHashtags=document.createElement("textarea");
-editHashtags.placeholder="Write hashtags...";
-editHashtags.value=m.hashtags;
-
-const saveBtn=document.createElement("button");
-saveBtn.className="editBtn";
-saveBtn.textContent="Save Changes";
-saveBtn.onclick=()=>saveMemeChanges(
-m,newImage.files[0],editCategory.value,
-editCaption.value,editHashtags.value,saveBtn
+const filtered=allMemes.filter(m=>
+(selectedCategory==="All" || m.category===selectedCategory) &&
+(
+m.name.toLowerCase().includes(query) ||
+m.caption.toLowerCase().includes(query) ||
+m.hashtags.toLowerCase().includes(query) ||
+m.category.toLowerCase().includes(query)
+)
 );
 
-editBox.append(title,newImage,editCategory,editCaption,editHashtags,saveBtn);
+document.getElementById("searchInfo").textContent=
+query ? filtered.length+" result(s) found" :
+filtered.length+" memes available";
 
-const deleteBtn=document.createElement("button");
-deleteBtn.className="deleteBtn";
-deleteBtn.textContent="Delete";
-deleteBtn.onclick=()=>deleteMeme(m.path,m.name);
+document.getElementById("mainMemesTitle").textContent=
+selectedCategory==="All" ? "Explore All Memes" : selectedCategory+" Memes";
 
-card.append(img,name,category,editBox,deleteBtn);
-box.appendChild(card);
-});
-}
-
-/* EDIT MEME */
-
-async function saveMemeChanges(m,newFile,newCategory,caption,hashtags,button){
-
-if(!isAdmin){alert("Please login first.");return;}
-
-button.disabled=true;
-button.textContent="Saving...";
-
-let finalPath=m.path;
-const categoryChanged=newCategory!==m.category;
-
-if(newFile || categoryChanged){
-
-let blob=newFile;
-let contentType=newFile ? newFile.type : "";
-
-if(!newFile){
-const {data,error}=await db.storage.from("memes").download(m.path);
-if(error){
-alert("Could not load old image: "+error.message);
-button.disabled=false;
-button.textContent="Save Changes";
-return;
-}
-blob=data;
-contentType=data.type||"image/jpeg";
-}
-
-const extension=(newFile ? newFile.name : m.name).split(".").pop();
-finalPath=folderName(newCategory)+"/"+Date.now()+"_edited."+extension;
-
-const {error:uploadError}=await db.storage.from("memes").upload(
-finalPath,blob,
-{contentType:contentType||"image/jpeg",upsert:false}
-);
-
-if(uploadError){
-alert("New image upload failed: "+uploadError.message);
-button.disabled=false;
-button.textContent="Save Changes";
-return;
-}
-}
-
-const {error:detailsError}=await db.from("meme_details").upsert({
-path:finalPath,caption:caption.trim(),hashtags:hashtags.trim()
-});
-
-if(detailsError){
-alert("Caption save failed: "+detailsError.message);
-if(finalPath!==m.path)await db.storage.from("memes").remove([finalPath]);
-button.disabled=false;
-button.textContent="Save Changes";
+if(filtered.length===0){
+box.innerHTML='<div class="emptyMessage">No memes found. Try another search.</div>';
 return;
 }
 
-if(finalPath!==m.path){
-const {error:removeError}=await db.storage.from("memes").remove([m.path]);
-if(removeError){
-alert("New meme saved, but old image could not be removed: "+removeError.message);
-}else{
-await db.from("meme_details").delete().eq("path",m.path);
-}
+filtered.forEach(m=>box.appendChild(createMemeCard(m)));
 }
 
-alert("Meme and caption updated successfully!");
-await loadMemes();
-}
-
-/* DELETE MEME */
-
-async function deleteMeme(path,name){
-
-if(!confirm("Are you sure you want to permanently delete "+name+"?"))return;
-
-const {data:userData,error:userError}=await db.auth.getUser();
-if(userError || !userData.user){alert("Please login again.");return;}
-
-const {error}=await db.storage.from("memes").remove([path]);
-if(error){alert("Delete failed: "+error.message);return;}
-
-await db.from("meme_details").delete().eq("path",path);
-alert("Meme deleted successfully!");
-await loadMemes();
-}
-
-function filter(category){
-selectedCategory=category;
+function clearSearch(){
+document.getElementById("search").value="";
 showMemes();
 }
 
-/* START */
+function scrollToMemes(){
+document.getElementById("allMemesSection").scrollIntoView({behavior:"smooth"});
+}
 
-restoreSession();
-loadSiteDesign();
-loadMemes();
+/* CATEGORY FILTER */
 
-</script>
-</body>
-  </html>
+function filter(category,button){
+selectedCategory=category;
+
+document.querySelectorAll("#categoryButtons button").forEach(b=>b.classList.remove("active"));
+
+if(button){
+button.classLis
