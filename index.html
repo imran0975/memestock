@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,34 +35,6 @@ button:disabled{opacity:.6}
 .sectionTitle{color:#ffcf40;margin-top:15px}
 
 .search{margin:15px 0}
-
-.counterGrid{
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:8px;
-margin:12px 0;
-}
-.counter{
-background:#202030;
-border:1px solid #ffcf40;
-padding:12px 5px;
-border-radius:10px;
-text-align:center;
-font-size:13px;
-font-weight:bold;
-}
-.counter span{
-display:block;
-color:#ffcf40;
-font-size:24px;
-margin-top:5px;
-}
-.counterTitle{
-color:#ffcf40;
-margin:15px 0 8px;
-font-size:16px;
-}
-
 .categories{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
 .categories button{white-space:nowrap}
 .grid{display:grid;grid-template-columns:1fr;gap:18px}
@@ -87,10 +58,6 @@ footer{text-align:center;padding:20px;color:#aaa}
 @media(min-width:700px){
 .grid{grid-template-columns:repeat(2,1fr)}
 .card img{max-height:600px}
-}
-@media(max-width:380px){
-.counter{font-size:11px;padding:10px 3px}
-.counter span{font-size:20px}
 }
 </style>
 </head>
@@ -119,13 +86,6 @@ footer{text-align:center;padding:20px;color:#aaa}
 <div id="admin" class="hidden">
 
 <h2>Admin Dashboard</h2>
-
-<h3 class="counterTitle">📊 Website Statistics</h3>
-<div class="counterGrid">
-<div class="counter">Visitors<span id="adminVisitors">0</span></div>
-<div class="counter">Meme Views<span id="adminViews">0</span></div>
-<div class="counter">Downloads<span id="adminDownloads">0</span></div>
-</div>
 
 <button class="settingsButton" onclick="toggleSettings()">
 ⚙️ Website Settings
@@ -187,18 +147,7 @@ Save Website Settings
 
 </div>
 
-<h3 class="counterTitle">📊 MemeStock Statistics</h3>
-<div class="counterGrid">
-<div class="counter">Visitors<span id="publicVisitors">0</span></div>
-<div class="counter">Meme Views<span id="publicViews">0</span></div>
-<div class="counter">Downloads<span id="publicDownloads">0</span></div>
-</div>
-
 <input class="search" id="search" placeholder="Search memes..." oninput="showMemes()">
-
-<div class="counter">
-Total Memes: <span id="totalMemeCount">0</span>
-</div>
 
 <div class="categories">
 <button onclick="filter('All')">All</button>
@@ -254,82 +203,6 @@ const categories=[
 "Meme Templates","Love","Sad","Emotional","Motivation","Memes"
 ];
 
-/* VISITOR ID AND STATISTICS */
-
-function getVisitorId(){
-
-try{
-let visitorId=localStorage.getItem("memestock_visitor_id");
-
-if(!visitorId){
-visitorId=(
-window.crypto && crypto.randomUUID
-)?crypto.randomUUID():
-"visitor_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-
-localStorage.setItem("memestock_visitor_id",visitorId);
-}
-
-return visitorId;
-
-}catch(error){
-return "visitor_"+Date.now()+"_"+Math.random().toString(36).slice(2);
-}
-}
-
-async function trackVisitor(){
-
-const visitorId=getVisitorId();
-
-const {error}=await db.rpc("track_visitor",{
-p_visitor_id:visitorId
-});
-
-if(error)console.log("Visitor tracking:",error.message);
-
-await loadStatistics();
-}
-
-async function trackMemeEvent(eventType,path){
-
-if(!path)return;
-
-const {error}=await db.rpc("track_meme_event",{
-p_event_type:eventType,
-p_meme_path:path
-});
-
-if(error){
-console.log("Meme tracking:",error.message);
-}else{
-await loadStatistics();
-}
-}
-
-async function loadStatistics(){
-
-const {data,error}=await db.rpc("get_site_stats");
-
-if(error){
-console.log("Statistics error:",error.message);
-return;
-}
-
-const visitors=Number(data.visitors||0);
-const views=Number(data.views||0);
-const downloads=Number(data.downloads||0);
-
-document.getElementById("publicVisitors").textContent=visitors;
-document.getElementById("publicViews").textContent=views;
-document.getElementById("publicDownloads").textContent=downloads;
-
-document.getElementById("adminVisitors").textContent=visitors;
-document.getElementById("adminViews").textContent=views;
-document.getElementById("adminDownloads").textContent=downloads;
-}
-
-/* LOGIN */
-
 function openLogin(){
 document.getElementById("loginBox").classList.remove("hidden");
 document.getElementById("loginBox").scrollIntoView({behavior:"smooth"});
@@ -377,7 +250,6 @@ if(error){msg.textContent=error.message;return;}
 
 msg.textContent="Login successful!";
 await loadMemes();
-await loadStatistics();
 }
 
 async function logout(){
@@ -595,14 +467,9 @@ renderAdminMemes();
 
 /* FULL PHOTO */
 
-function openPhoto(url,path){
-
+function openPhoto(url){
 document.getElementById("modalImage").src=url;
 document.getElementById("photoModal").style.display="flex";
-
-if(path){
-trackMemeEvent("view",path);
-}
 }
 
 function closePhoto(){
@@ -617,8 +484,6 @@ function showMemes(){
 const box=document.getElementById("memes");
 const query=document.getElementById("search").value.toLowerCase();
 box.innerHTML="";
-
-document.getElementById("totalMemeCount").textContent=allMemes.length;
 
 const filtered=allMemes.filter(m=>
 (selectedCategory==="All" || m.category===selectedCategory) &&
@@ -637,7 +502,7 @@ card.className="card";
 const img=document.createElement("img");
 img.src=m.url;
 img.alt="Meme";
-img.onclick=()=>openPhoto(m.url,m.path);
+img.onclick=()=>openPhoto(m.url);
 card.appendChild(img);
 
 if(m.caption){
@@ -659,22 +524,6 @@ link.href=m.url;
 link.download=m.name;
 link.className="downloadBtn";
 link.textContent="Download";
-
-link.onclick=async(event)=>{
-event.preventDefault();
-
-if(m.path){
-await trackMemeEvent("download",m.path);
-}
-
-const temp=document.createElement("a");
-temp.href=m.url;
-temp.download=m.name;
-document.body.appendChild(temp);
-temp.click();
-temp.remove();
-};
-
 card.appendChild(link);
 
 if(m.caption || m.hashtags){
@@ -773,4 +622,114 @@ editCaption.value,editHashtags.value,saveBtn
 
 editBox.append(title,newImage,editCategory,editCaption,editHashtags,saveBtn);
 
-const deleteBtn=document.crea
+const deleteBtn=document.createElement("button");
+deleteBtn.className="deleteBtn";
+deleteBtn.textContent="Delete";
+deleteBtn.onclick=()=>deleteMeme(m.path,m.name);
+
+card.append(img,name,category,editBox,deleteBtn);
+box.appendChild(card);
+});
+}
+
+/* EDIT MEME */
+
+async function saveMemeChanges(m,newFile,newCategory,caption,hashtags,button){
+
+if(!isAdmin){alert("Please login first.");return;}
+
+button.disabled=true;
+button.textContent="Saving...";
+
+let finalPath=m.path;
+const categoryChanged=newCategory!==m.category;
+
+if(newFile || categoryChanged){
+
+let blob=newFile;
+let contentType=newFile ? newFile.type : "";
+
+if(!newFile){
+const {data,error}=await db.storage.from("memes").download(m.path);
+if(error){
+alert("Could not load old image: "+error.message);
+button.disabled=false;
+button.textContent="Save Changes";
+return;
+}
+blob=data;
+contentType=data.type||"image/jpeg";
+}
+
+const extension=(newFile ? newFile.name : m.name).split(".").pop();
+finalPath=folderName(newCategory)+"/"+Date.now()+"_edited."+extension;
+
+const {error:uploadError}=await db.storage.from("memes").upload(
+finalPath,blob,
+{contentType:contentType||"image/jpeg",upsert:false}
+);
+
+if(uploadError){
+alert("New image upload failed: "+uploadError.message);
+button.disabled=false;
+button.textContent="Save Changes";
+return;
+}
+}
+
+const {error:detailsError}=await db.from("meme_details").upsert({
+path:finalPath,caption:caption.trim(),hashtags:hashtags.trim()
+});
+
+if(detailsError){
+alert("Caption save failed: "+detailsError.message);
+if(finalPath!==m.path)await db.storage.from("memes").remove([finalPath]);
+button.disabled=false;
+button.textContent="Save Changes";
+return;
+}
+
+if(finalPath!==m.path){
+const {error:removeError}=await db.storage.from("memes").remove([m.path]);
+if(removeError){
+alert("New meme saved, but old image could not be removed: "+removeError.message);
+}else{
+await db.from("meme_details").delete().eq("path",m.path);
+}
+}
+
+alert("Meme and caption updated successfully!");
+await loadMemes();
+}
+
+/* DELETE MEME */
+
+async function deleteMeme(path,name){
+
+if(!confirm("Are you sure you want to permanently delete "+name+"?"))return;
+
+const {data:userData,error:userError}=await db.auth.getUser();
+if(userError || !userData.user){alert("Please login again.");return;}
+
+const {error}=await db.storage.from("memes").remove([path]);
+if(error){alert("Delete failed: "+error.message);return;}
+
+await db.from("meme_details").delete().eq("path",path);
+alert("Meme deleted successfully!");
+await loadMemes();
+}
+
+function filter(category){
+selectedCategory=category;
+showMemes();
+}
+
+/* START */
+
+restoreSession();
+loadSiteDesign();
+loadMemes();
+
+</script>
+</body>
+</html>
