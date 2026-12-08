@@ -12,17 +12,26 @@
 *{box-sizing:border-box}
 body{margin:0;background:#101018;color:white;font-family:Arial,sans-serif}
 header{padding:18px;text-align:center;background:#191927}
-header img{width:65px;height:65px;object-fit:contain}
+header img{width:65px;height:65px;object-fit:contain;border-radius:50%}
 h1{margin:5px;color:#ffcf40}
-.banner{width:100%;max-height:190px;object-fit:cover}
+.banner{width:100%;max-height:190px;object-fit:cover;display:block}
 .container{padding:12px;max-width:900px;margin:auto}
 input,select,textarea,button{padding:12px;border-radius:8px;border:0;margin:5px 0}
 input,select,textarea{width:100%;background:#252536;color:white}
 textarea{min-height:75px;resize:vertical}
 button{background:#ffcf40;color:#111;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.6}
 .hidden{display:none!important}
 
 #loginBox,#admin{background:#202030;padding:15px;border-radius:12px;margin:20px 0}
+.adminCard{background:#303044;padding:10px;border-radius:10px;margin:10px 0}
+.adminCard img{width:100%;height:180px;object-fit:contain;background:#111;border-radius:8px}
+.editBox{background:#252536;padding:10px;border-radius:8px;margin-top:10px}
+
+.siteDesignBox{background:#303044;padding:12px;border-radius:10px;margin:15px 0}
+.siteDesignBox img{width:100%;max-height:150px;object-fit:contain;background:#111;border-radius:8px;margin:8px 0}
+.siteDesignBox .profilePreview{width:100px;height:100px;border-radius:50%;object-fit:cover}
+.siteDesignBox button{width:100%}
 
 .search{margin:15px 0}
 .categories{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
@@ -52,16 +61,11 @@ font-size:13px;
 font-weight:bold;
 margin-top:8px
 }
-
 .captionText{white-space:pre-wrap;line-height:1.5;margin:10px 0}
 .hashtagText{color:#ffcf40;overflow-wrap:anywhere}
 .copyBtn{background:#55d68b;color:#111;padding:8px 12px;font-size:13px}
-
 .deleteBtn{background:#ff4545;color:white;width:100%;margin-top:8px}
 .editBtn{background:#48a8ff;color:#111;width:100%;margin-top:8px}
-.adminCard{background:#303044;padding:10px;border-radius:10px;margin:10px 0}
-.adminCard img{width:100%;height:180px;object-fit:contain;background:#111;border-radius:8px}
-.editBox{background:#252536;padding:10px;border-radius:8px;margin-top:10px}
 
 footer{text-align:center;padding:20px;color:#aaa}
 .adminLink{color:#888;font-size:11px;text-decoration:none;display:inline-block;margin-top:10px}
@@ -76,11 +80,7 @@ align-items:center;
 justify-content:center;
 padding:12px
 }
-#photoModal img{
-max-width:100%;
-max-height:92vh;
-object-fit:contain
-}
+#photoModal img{max-width:100%;max-height:92vh;object-fit:contain}
 #closeModal{
 position:absolute;
 top:12px;
@@ -101,12 +101,12 @@ background:transparent
 <body>
 
 <header>
-<img src="logo.png" alt="MemeStock Logo">
+<img id="logoImage" src="logo.png" alt="MemeStock Logo">
 <h1>MemeStock</h1>
 <p>Free Memes & Meme Templates</p>
 </header>
 
-<img class="banner" src="banner.png" alt="MemeStock Banner">
+<img id="bannerImage" class="banner" src="banner.png" alt="MemeStock Banner">
 
 <div class="container">
 
@@ -120,7 +120,30 @@ background:transparent
 </div>
 
 <div id="admin" class="hidden">
-<h2>Admin Upload Panel</h2>
+
+<h2>Admin Panel</h2>
+
+<div class="siteDesignBox">
+<h3>Change Website Banner</h3>
+<p>Yahan se website ka bada banner change kar sakte ho.</p>
+<img id="adminBannerPreview" src="banner.png" alt="Current Banner">
+<input type="file" id="bannerFile" accept="image/*">
+<button onclick="saveSiteAsset('banner')">Upload New Banner</button>
+</div>
+
+<div class="siteDesignBox">
+<h3>Change Profile Photo / Logo</h3>
+<p>Yahan se MemeStock ka logo ya profile photo change kar sakte ho.</p>
+<img id="adminLogoPreview" class="profilePreview" src="logo.png" alt="Current Logo">
+<input type="file" id="logoFile" accept="image/*">
+<button onclick="saveSiteAsset('logo')">Upload New Profile Photo</button>
+</div>
+
+<p id="designMsg"></p>
+
+<hr>
+
+<h2>Upload New Meme</h2>
 
 <input type="file" id="file" accept="image/*">
 
@@ -144,6 +167,7 @@ background:transparent
 
 <h2>Manage Your Memes</h2>
 <div id="adminMemes"></div>
+
 </div>
 
 <input class="search" id="search" placeholder="Search memes..." oninput="showMemes()">
@@ -275,6 +299,98 @@ function folderName(category){
 return category.replaceAll(" ","_");
 }
 
+/* WEBSITE BANNER AND PROFILE PHOTO */
+
+function loadSiteDesign(){
+
+const bannerUrl=db.storage.from("memes").getPublicUrl("site-assets/banner");
+const logoUrl=db.storage.from("memes").getPublicUrl("site-assets/logo");
+
+const banner=bannerUrl.data.publicUrl+"?v="+Date.now();
+const logo=logoUrl.data.publicUrl+"?v="+Date.now();
+
+document.getElementById("bannerImage").onerror=function(){
+this.onerror=null;
+this.src="banner.png";
+};
+
+document.getElementById("logoImage").onerror=function(){
+this.onerror=null;
+this.src="logo.png";
+};
+
+document.getElementById("adminBannerPreview").onerror=function(){
+this.onerror=null;
+this.src="banner.png";
+};
+
+document.getElementById("adminLogoPreview").onerror=function(){
+this.onerror=null;
+this.src="logo.png";
+};
+
+document.getElementById("bannerImage").src=banner;
+document.getElementById("logoImage").src=logo;
+document.getElementById("adminBannerPreview").src=banner;
+document.getElementById("adminLogoPreview").src=logo;
+
+}
+
+async function saveSiteAsset(type){
+
+if(!isAdmin){
+alert("Please login first.");
+return;
+}
+
+const fileInput=document.getElementById(
+type==="banner" ? "bannerFile" : "logoFile"
+);
+
+const file=fileInput.files[0];
+const msg=document.getElementById("designMsg");
+
+if(!file){
+msg.textContent="Please select an image first.";
+return;
+}
+
+if(!file.type.startsWith("image/")){
+msg.textContent="Please select a valid image.";
+return;
+}
+
+const path="site-assets/"+type;
+
+msg.textContent="Uploading "+type+"...";
+
+const {error}=await db.storage.from("memes").upload(
+path,
+file,
+{
+contentType:file.type,
+upsert:true,
+cacheControl:"0"
+}
+);
+
+if(error){
+msg.textContent="Upload failed: "+error.message;
+return;
+}
+
+msg.textContent=type==="banner"
+? "Website banner changed successfully!"
+: "Profile photo changed successfully!";
+
+fileInput.value="";
+
+loadSiteDesign();
+
+}
+
+/* MEME UPLOAD */
+
 async function uploadMeme(){
 
 const file=document.getElementById("file").files[0];
@@ -329,6 +445,8 @@ document.getElementById("newHashtags").value="";
 await loadMemes();
 }
 
+/* LOAD MEMES */
+
 async function loadMemes(){
 
 allMemes=[];
@@ -363,6 +481,9 @@ return;
 }
 
 for(const folder of data){
+
+/* Site design images ko meme list mein nahi dikhana */
+if(folder.name==="site-assets")continue;
 
 if(folder.id===null){
 
@@ -404,6 +525,8 @@ showMemes();
 renderAdminMemes();
 }
 
+/* FULL PHOTO VIEW */
+
 function openPhoto(url){
 document.getElementById("modalImage").src=url;
 document.getElementById("photoModal").style.display="flex";
@@ -413,6 +536,8 @@ function closePhoto(){
 document.getElementById("photoModal").style.display="none";
 document.getElementById("modalImage").src="";
 }
+
+/* SHOW MEMES */
 
 function showMemes(){
 
@@ -478,6 +603,8 @@ box.appendChild(card);
 
 }
 
+/* COPY CAPTION */
+
 async function copyCaption(caption,hashtags){
 
 const textToCopy=[caption,hashtags].filter(Boolean).join("\n\n");
@@ -496,6 +623,8 @@ alert("Caption copied!");
 }
 
 }
+
+/* ADMIN MEME MANAGEMENT */
 
 function renderAdminMemes(){
 
@@ -591,6 +720,8 @@ box.appendChild(card);
 
 }
 
+/* EDIT MEME */
+
 async function saveMemeChanges(m,newFile,newCategory,caption,hashtags,button){
 
 if(!isAdmin){
@@ -681,6 +812,8 @@ alert("Meme and caption updated successfully!");
 await loadMemes();
 }
 
+/* DELETE MEME */
+
 async function deleteMeme(path,name){
 
 const confirmDelete=confirm(
@@ -714,7 +847,10 @@ selectedCategory=category;
 showMemes();
 }
 
+/* START WEBSITE */
+
 restoreSession();
+loadSiteDesign();
 loadMemes();
 
 </script>
