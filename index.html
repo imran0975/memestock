@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <meta name="google-site-verification" content="n3zHe71lvIEQ8kPqclIfmLOPOy1mcbpsQXDrAjfuKLA" />
 
 <title>MemeStock - Free Memes</title>
@@ -16,30 +15,86 @@ header{padding:18px;text-align:center;background:#191927}
 header img{width:65px;height:65px;object-fit:contain}
 h1{margin:5px;color:#ffcf40}
 .banner{width:100%;max-height:190px;object-fit:cover}
-.container{padding:15px;max-width:900px;margin:auto}
+.container{padding:12px;max-width:900px;margin:auto}
 input,select,textarea,button{padding:12px;border-radius:8px;border:0;margin:5px 0}
 input,select,textarea{width:100%;background:#252536;color:white}
 textarea{min-height:75px;resize:vertical}
 button{background:#ffcf40;color:#111;font-weight:bold;cursor:pointer}
+.hidden{display:none!important}
+
+#loginBox,#admin{background:#202030;padding:15px;border-radius:12px;margin:20px 0}
+
 .search{margin:15px 0}
 .categories{display:flex;gap:8px;overflow-x:auto;margin:12px 0}
 .categories button{white-space:nowrap}
-.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
-.card{background:#202030;padding:9px;border-radius:12px}
-.card img{width:100%;height:190px;object-fit:cover;border-radius:8px}
-.card a{display:block;text-align:center;background:#ffcf40;color:#111;padding:10px;border-radius:8px;text-decoration:none;font-weight:bold;margin-top:8px}
-#admin{background:#202030;padding:15px;border-radius:12px;margin:20px 0}
-.hidden{display:none}
-.deleteBtn{background:#ff4545;color:white;width:100%;margin-top:8px}
-.editBtn{background:#48a8ff;color:#111;width:100%;margin-top:8px}
-.copyBtn{background:#55d68b;color:#111;width:100%;margin-top:8px}
-.adminCard{background:#303044;padding:10px;border-radius:10px;margin:10px 0}
-.adminCard img{width:100%;height:130px;object-fit:cover;border-radius:8px}
+
+.grid{display:grid;grid-template-columns:1fr;gap:18px}
+.card{background:#202030;padding:10px;border-radius:12px}
+.card img{
+width:100%;
+height:auto;
+max-height:75vh;
+object-fit:contain;
+display:block;
+border-radius:8px;
+background:#111;
+cursor:zoom-in
+}
+
+.downloadBtn{
+display:inline-block;
+background:#ffcf40;
+color:#111;
+padding:7px 13px;
+border-radius:6px;
+text-decoration:none;
+font-size:13px;
+font-weight:bold;
+margin-top:8px
+}
+
 .captionText{white-space:pre-wrap;line-height:1.5;margin:10px 0}
 .hashtagText{color:#ffcf40;overflow-wrap:anywhere}
+.copyBtn{background:#55d68b;color:#111;padding:8px 12px;font-size:13px}
+
+.deleteBtn{background:#ff4545;color:white;width:100%;margin-top:8px}
+.editBtn{background:#48a8ff;color:#111;width:100%;margin-top:8px}
+.adminCard{background:#303044;padding:10px;border-radius:10px;margin:10px 0}
+.adminCard img{width:100%;height:180px;object-fit:contain;background:#111;border-radius:8px}
 .editBox{background:#252536;padding:10px;border-radius:8px;margin-top:10px}
+
 footer{text-align:center;padding:20px;color:#aaa}
-@media(min-width:650px){.grid{grid-template-columns:repeat(3,1fr)}}
+.adminLink{color:#888;font-size:11px;text-decoration:none;display:inline-block;margin-top:10px}
+
+#photoModal{
+display:none;
+position:fixed;
+z-index:9999;
+inset:0;
+background:rgba(0,0,0,.96);
+align-items:center;
+justify-content:center;
+padding:12px
+}
+#photoModal img{
+max-width:100%;
+max-height:92vh;
+object-fit:contain
+}
+#closeModal{
+position:absolute;
+top:12px;
+right:18px;
+color:white;
+font-size:32px;
+cursor:pointer;
+background:transparent
+}
+
+@media(min-width:700px){
+.grid{grid-template-columns:repeat(2,1fr)}
+.card img{max-height:600px}
+}
 </style>
 </head>
 
@@ -55,16 +110,16 @@ footer{text-align:center;padding:20px;color:#aaa}
 
 <div class="container">
 
-<div id="loginBox">
+<div id="loginBox" class="hidden">
 <h2>Admin Login</h2>
 <input id="email" type="email" placeholder="Admin Email">
 <input id="password" type="password" placeholder="Admin Password">
 <button onclick="login()">Login</button>
+<button onclick="closeLogin()">Back to Website</button>
 <p id="loginMsg"></p>
 </div>
 
 <div id="admin" class="hidden">
-
 <h2>Admin Upload Panel</h2>
 
 <input type="file" id="file" accept="image/*">
@@ -85,12 +140,10 @@ footer{text-align:center;padding:20px;color:#aaa}
 <button onclick="logout()">Logout</button>
 
 <p id="uploadMsg"></p>
-
 <hr>
 
-<h2>Manage Your Memes 🛠️</h2>
+<h2>Manage Your Memes</h2>
 <div id="adminMemes"></div>
-
 </div>
 
 <input class="search" id="search" placeholder="Search memes..." oninput="showMemes()">
@@ -109,7 +162,16 @@ footer{text-align:center;padding:20px;color:#aaa}
 
 </div>
 
-<footer>© MemeStock | Free Meme Downloads</footer>
+<footer>
+© MemeStock | Free Meme Downloads
+<br>
+<a class="adminLink" href="#" onclick="openLogin();return false;">Admin Login</a>
+</footer>
+
+<div id="photoModal" onclick="closePhoto()">
+<button id="closeModal" onclick="closePhoto()">×</button>
+<img id="modalImage" src="" alt="Full Meme">
+</div>
 
 <script>
 
@@ -141,6 +203,15 @@ const categories=[
 "Meme Templates","Love","Sad","Emotional","Motivation","Memes"
 ];
 
+function openLogin(){
+document.getElementById("loginBox").classList.remove("hidden");
+document.getElementById("loginBox").scrollIntoView({behavior:"smooth"});
+}
+
+function closeLogin(){
+document.getElementById("loginBox").classList.add("hidden");
+}
+
 function setAdminUI(session){
 isAdmin=!!session;
 
@@ -150,7 +221,6 @@ document.getElementById("admin").classList.remove("hidden");
 renderAdminMemes();
 }else{
 document.getElementById("admin").classList.add("hidden");
-document.getElementById("loginBox").classList.remove("hidden");
 }
 }
 
@@ -190,7 +260,11 @@ await loadMemes();
 
 async function logout(){
 const {error}=await db.auth.signOut();
-if(error)alert(error.message);
+if(error){
+alert(error.message);
+return;
+}
+closeLogin();
 }
 
 function safeFileName(name){
@@ -330,6 +404,16 @@ showMemes();
 renderAdminMemes();
 }
 
+function openPhoto(url){
+document.getElementById("modalImage").src=url;
+document.getElementById("photoModal").style.display="flex";
+}
+
+function closePhoto(){
+document.getElementById("photoModal").style.display="none";
+document.getElementById("modalImage").src="";
+}
+
 function showMemes(){
 
 const box=document.getElementById("memes");
@@ -354,10 +438,12 @@ card.className="card";
 const img=document.createElement("img");
 img.src=m.url;
 img.alt="Meme";
+img.onclick=()=>openPhoto(m.url);
 
 const link=document.createElement("a");
 link.href=m.url;
 link.download=m.name;
+link.className="downloadBtn";
 link.textContent="Download";
 
 card.appendChild(img);
@@ -381,7 +467,7 @@ card.appendChild(link);
 if(m.caption || m.hashtags){
 const copy=document.createElement("button");
 copy.className="copyBtn";
-copy.textContent="Copy Caption 📋";
+copy.textContent="Copy Caption";
 copy.onclick=()=>copyCaption(m.caption,m.hashtags);
 card.appendChild(copy);
 }
@@ -470,7 +556,7 @@ editHashtags.value=m.hashtags;
 
 const saveBtn=document.createElement("button");
 saveBtn.className="editBtn";
-saveBtn.textContent="Save Changes 💾";
+saveBtn.textContent="Save Changes";
 
 saveBtn.onclick=()=>saveMemeChanges(
 m,
@@ -490,7 +576,7 @@ editBox.appendChild(saveBtn);
 
 const btn=document.createElement("button");
 btn.className="deleteBtn";
-btn.textContent="Delete 🗑️";
+btn.textContent="Delete";
 btn.onclick=()=>deleteMeme(m.path,m.name);
 
 card.appendChild(img);
@@ -531,7 +617,7 @@ const {data,error}=await db.storage.from("memes").download(m.path);
 if(error){
 alert("Could not load old image: "+error.message);
 button.disabled=false;
-button.textContent="Save Changes 💾";
+button.textContent="Save Changes";
 return;
 }
 
@@ -555,7 +641,7 @@ upsert:false
 if(uploadError){
 alert("New image upload failed: "+uploadError.message);
 button.disabled=false;
-button.textContent="Save Changes 💾";
+button.textContent="Save Changes";
 return;
 }
 
@@ -575,7 +661,7 @@ await db.storage.from("memes").remove([finalPath]);
 }
 
 button.disabled=false;
-button.textContent="Save Changes 💾";
+button.textContent="Save Changes";
 return;
 }
 
@@ -592,9 +678,7 @@ await db.from("meme_details").delete().eq("path",m.path);
 }
 
 alert("Meme and caption updated successfully!");
-
 await loadMemes();
-
 }
 
 async function deleteMeme(path,name){
@@ -622,9 +706,7 @@ return;
 await db.from("meme_details").delete().eq("path",path);
 
 alert("Meme deleted successfully!");
-
 await loadMemes();
-
 }
 
 function filter(category){
